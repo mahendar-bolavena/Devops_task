@@ -1,0 +1,21 @@
+{{- if .Values }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "shopsmart.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "shopsmart.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "shopsmart.name" . }}
+    spec:
+      containers:
+      - name: backend
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        ports:
+        - containerPort: 8080
+{{- end }}

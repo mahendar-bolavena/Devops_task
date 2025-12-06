@@ -1,0 +1,25 @@
+trigger: none
+
+stages:
+- stage: Deploy
+  displayName: Deploy to AKS
+  jobs:
+  - deployment: DeployToAKS
+    pool:
+      vmImage: 'ubuntu-latest'
+    environment: 'dev'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: HelmInstaller@1
+            inputs:
+              helmVersionToInstall: 'latest'
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: 'AZURE_SERVICE_CONNECTION'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                az aks get-credentials --resource-group shopsmart-dev-rg --name shopsmart-aks --overwrite-existing
+                helm upgrade --install shopsmart charts/shopsmart -f charts/shopsmart/values.yaml

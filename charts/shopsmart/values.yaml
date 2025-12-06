@@ -1,0 +1,9 @@
+replicaCount: 2
+
+image:
+  repository: <ACR_LOGIN>/backend
+  tag: latest
+
+service:
+  type: ClusterIP
+  port: 80

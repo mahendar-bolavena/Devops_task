@@ -1,0 +1,28 @@
+trigger:
+- dev
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  imageName: 'backend'
+
+steps:
+- task: NodeTool@0
+  inputs:
+    versionSpec: '18.x'
+  displayName: 'Install Node.js'
+
+- script: |
+    npm ci
+    npm test
+  displayName: 'Install & test'
+
+- task: Docker@2
+  inputs:
+    containerRegistry: 'ACR_SERVICE_CONNECTION'
+    repository: '$(imageName)'
+    command: 'buildAndPush'
+    Dockerfile: '**/Dockerfile'
+    tags: |
+      $(Build.BuildId)

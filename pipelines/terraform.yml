@@ -1,0 +1,15 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+- task: TerraformInstaller@0
+  inputs:
+    terraformVersion: '1.5.0'
+
+- script: |
+    terraform init -backend-config="storage_account_name=TFSTATE_ACCOUNT" -backend-config="container_name=tfstate" -backend-config="key=dev.terraform.tfstate"
+    terraform plan -out=tfplan
+  displayName: 'Terraform Init & Plan'
